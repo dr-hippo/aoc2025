@@ -1,5 +1,6 @@
 #include <fstream>
 #include <iostream>
+#include <regex>
 #include <string>
 #include <vector>
 #include "aoccom.h"
@@ -22,8 +23,20 @@ long long unsigned int task1(vector<pair<long long unsigned int, long long unsig
     return invalidSum;
 }
 
-int task2() {
-    return aocc::signum(-5);
+long long unsigned int task2(vector<pair<long long unsigned int, long long unsigned int>> ranges) {
+    regex invalidIdPattern(R"((\d+?)\1+)");
+    long long unsigned int invalidSum = 0;
+
+    for (auto const &range : ranges) {
+        for (long long unsigned int i = range.first; i <= range.second; i++) {
+            string s = to_string(i);
+
+            if (regex_match(s, invalidIdPattern)) {
+                invalidSum += i;
+            }
+        }
+    }
+    return invalidSum;
 }
 
 int main() {
@@ -48,7 +61,7 @@ int main() {
 
     cout << "Day 2" << endl;
     cout << "Task 1: " << task1(idRanges) << endl;
-    cout << "Task 2: " << task2() << endl;
+    cout << "Task 2: " << task2(idRanges) << endl;
 
     inputFile.close();
 }
