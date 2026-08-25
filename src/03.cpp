@@ -9,7 +9,7 @@
 using namespace std;
 
 // Calculates the maximum value obtainable by selecting `digitCount` digits from `digits` then concatenating without rearrangement
-long long maxJolts(vector<int> digits, int digitCount) {
+long long maxJolts(const vector<int>& digits, int digitCount) {
     long long jolts = 0;
     auto buffer_it = digits.begin() - 1;  // Iterator to previous selected digit
     // Get the max value each digit could take, limiting search window to the digits that would leave enough places for the remaining place values (and after any previous chosen digits)

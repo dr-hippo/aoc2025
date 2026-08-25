@@ -7,7 +7,7 @@
 
 using namespace std;
 
-long long sumInvalids(regex invalidPattern, vector<pair<long long, long long>> ranges) {
+long long sumInvalids(regex invalidPattern, const vector<pair<long long, long long>>& ranges) {
     long long invalidSum = 0;
 
     for (auto const &range : ranges) {
