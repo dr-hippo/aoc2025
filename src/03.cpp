@@ -1,21 +1,25 @@
 #include <algorithm>
 #include <fstream>
 #include <iostream>
+#include <cmath>
 #include <string>
 #include <vector>
 #include "aoccom.h"
 
 using namespace std;
 
-int maxJoltsTask1(vector<int> digits) {
-    auto maxTensDigit_it = max_element(digits.begin(), digits.end() - 1); // Ignore last digit as there is no possible units digit after it
-    int maxTensDigit = *maxTensDigit_it;
-    int maxPossibleUnitsDigit = *max_element(maxTensDigit_it + 1, digits.end());
-    return maxTensDigit * 10 + maxPossibleUnitsDigit;  
-}
+// Calculates the maximum value obtainable by selecting `digitCount` digits from `digits` then concatenating without rearrangement
+long long maxJolts(vector<int> digits, int digitCount) {
+    long long jolts = 0;
+    auto buffer_it = digits.begin() - 1;  // Iterator to previous selected digit
+    // Get the max value each digit could take, limiting search window to the digits that would leave enough places for the remaining place values (and after any previous chosen digits)
+    for (int i = digitCount - 1; i >= 0; i--) {
+        auto maxDigitValue_it = max_element(buffer_it + 1, digits.end() - i);
+        buffer_it = maxDigitValue_it;
+        jolts += *maxDigitValue_it * pow(10, i);
+    }
 
-int task2() {
-    return aocc::signum(-5);
+    return jolts;
 }
 
 int main() {
@@ -24,19 +28,21 @@ int main() {
 
     inputFile.open("input03.txt");
 
-    int maxJoltsSum = 0;
+    int maxJoltsSumTask1 = 0;
+    long long maxJoltsSumTask2 = 0;
     while (getline(inputFile, line)) {
         vector<int> v;
         for (auto ch: line) {
             v.push_back((int)(ch - '0'));
         }
 
-        maxJoltsSum += maxJoltsTask1(v);
+        maxJoltsSumTask1 += maxJolts(v, 2);
+        maxJoltsSumTask2 += maxJolts(v, 12);
     }
 
     cout << "Day 3" << endl;
-    cout << "Task 1: " << maxJoltsSum << endl;
-    cout << "Task 2: " << task2() << endl;
+    cout << "Task 1: " << maxJoltsSumTask1 << endl;
+    cout << "Task 2: " << maxJoltsSumTask2 << endl;
 
     inputFile.close();
 }
