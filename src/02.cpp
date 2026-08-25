@@ -7,42 +7,26 @@
 
 using namespace std;
 
-long long unsigned int task1(vector<pair<long long unsigned int, long long unsigned int>> ranges) {
-    long long unsigned int invalidSum = 0;
+long long sumInvalids(regex invalidPattern, vector<pair<long long, long long>> ranges) {
+    long long invalidSum = 0;
 
     for (auto const &range : ranges) {
-        for (long long unsigned int i = range.first; i <= range.second; i++) {
+        for (long long i = range.first; i <= range.second; i++) {
             string s = to_string(i);
 
-            if (s.substr(0, s.length() / 2) == s.substr(s.length() / 2)) {
+            if (regex_match(s, invalidPattern)) {
                 invalidSum += i;
             }
         }
     }
 
-    return invalidSum;
-}
-
-long long unsigned int task2(vector<pair<long long unsigned int, long long unsigned int>> ranges) {
-    regex invalidIdPattern(R"((\d+?)\1+)");
-    long long unsigned int invalidSum = 0;
-
-    for (auto const &range : ranges) {
-        for (long long unsigned int i = range.first; i <= range.second; i++) {
-            string s = to_string(i);
-
-            if (regex_match(s, invalidIdPattern)) {
-                invalidSum += i;
-            }
-        }
-    }
     return invalidSum;
 }
 
 int main() {
     ifstream inputFile;
     string line;
-    vector<pair<long long unsigned int, long long unsigned int>> idRanges;
+    vector<pair<long long, long long>> idRanges;
 
     inputFile.open("input02.txt");
 
@@ -54,14 +38,17 @@ int main() {
             line.erase(0, pos + 1);
 
             size_t hyphenPos = idRange.find("-");
-            auto rangePair = make_pair(stoull(idRange.substr(0, hyphenPos)), stoll(idRange.substr(hyphenPos+1)));
+            auto rangePair = make_pair(stoll(idRange.substr(0, hyphenPos)), stoll(idRange.substr(hyphenPos+1)));
             idRanges.push_back(rangePair);
         }
     }
 
+    regex repeatsTwiceExactly(R"((\d+?)\1)");
+    regex repeatsAnyCount(R"((\d+?)\1+)");
+
     cout << "Day 2" << endl;
-    cout << "Task 1: " << task1(idRanges) << endl;
-    cout << "Task 2: " << task2(idRanges) << endl;
+    cout << "Task 1: " << sumInvalids(repeatsTwiceExactly, idRanges) << endl;
+    cout << "Task 2: " << sumInvalids(repeatsAnyCount, idRanges) << endl;
 
     inputFile.close();
 }
