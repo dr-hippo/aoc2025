@@ -6,7 +6,7 @@
 
 using namespace std;
 
-bool isOccupied(vector<string> grid, int row, int col) {
+bool isOccupied(const vector<string>& grid, int row, int col) {
     int width = grid.at(0).length();
     int height = grid.size();
 
@@ -21,7 +21,7 @@ bool isOccupied(vector<string> grid, int row, int col) {
     return false;
 }
 
-int countOccupiedNeighbors(vector<string> grid, int row, int col) {
+int countOccupiedNeighbors(const vector<string>& grid, int row, int col) {
     int occupiedSum = 0;
 
     occupiedSum += isOccupied(grid, row-1, col-1);
@@ -38,26 +38,36 @@ int countOccupiedNeighbors(vector<string> grid, int row, int col) {
     return occupiedSum;
 }
 
-int countAccessibleRollPositions(vector<string> grid) {
+bool isAccessibleRoll(const vector<string>& grid, int row, int col) {
+    return isOccupied(grid, row, col) && countOccupiedNeighbors(grid, row, col) < 4;
+}
+
+int countAccessibleRollPositions(const vector<string>& grid) {
     int accessibleCount = 0;
 
     for (int r = 0; r < (int)(grid.size()); r++) {
         for (int c = 0; c < (int)(grid[0].length()); c++) {
-            if (isOccupied(grid, r, c) && countOccupiedNeighbors(grid, r, c) < 4) {
-                accessibleCount += 1;
-            }
+            accessibleCount += isAccessibleRoll(grid, r, c);
         }
     }
 
     return accessibleCount;
 }
 
-int task1() {
-    return -50 / 100;
-}
+// Replace accessible rolls (@) with a .
+// Returns number of rolls removed
+int rmAccessibleRolls(vector<string>& grid) {
+    int rmCount = 0;
+    for (int r = 0; r < (int)(grid.size()); r++) {
+        for (int c = 0; c < (int)(grid[0].length()); c++) {
+            if (isAccessibleRoll(grid, r, c)) {
+                grid.at(r).at(c) = '.';
+                rmCount++;
+            }
+        }
+    }
 
-int task2() {
-    return aocc::signum(-5);
+    return rmCount;
 }
 
 int main() {
@@ -71,23 +81,18 @@ int main() {
         v.push_back(line);
     }
 
-    /*vector<string> test = {
-        "..@@.@@@@.",
-        "@@@.@.@.@@",
-        "@@@@@.@.@@",
-        "@.@@@@..@.",
-        "@@.@@@@.@@",
-        ".@@@@@@@.@",
-        ".@.@.@.@@@",
-        "@.@@@.@@@@",
-        ".@@@@@@@@.",
-        "@.@.@@@.@."
-    };
-    cout << countOccupiedNeighbors(test, 1, 9) << endl;*/
+    int accessibleRollCount = countAccessibleRollPositions(v);
+    int rmBuf = rmAccessibleRolls(v);
+    int totalRemovable = rmBuf;
+
+    while (rmBuf > 0) {
+        rmBuf = rmAccessibleRolls(v);
+        totalRemovable += rmBuf;
+    }
 
     cout << "Day 4" << endl;
-    cout << "Task 1: " << countAccessibleRollPositions(v) << endl;
-    cout << "Task 2: " << task2() << endl;
+    cout << "Task 1: " << accessibleRollCount << endl;
+    cout << "Task 2: " << totalRemovable << endl;
 
     inputFile.close();
 }
