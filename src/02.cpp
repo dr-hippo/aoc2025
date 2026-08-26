@@ -36,10 +36,7 @@ int main() {
             pos = line.find(",");
             string idRange = line.substr(0, pos);
             line.erase(0, pos + 1);
-
-            size_t hyphenPos = idRange.find("-");
-            auto rangePair = make_pair(stoll(idRange.substr(0, hyphenPos)), stoll(idRange.substr(hyphenPos+1)));
-            idRanges.push_back(rangePair);
+            idRanges.push_back(aocc::parseRange(idRange));
         }
     }
 
