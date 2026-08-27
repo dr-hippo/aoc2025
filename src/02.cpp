@@ -10,7 +10,7 @@ using namespace std;
 long long sumInvalids(regex invalidPattern, const vector<pair<long long, long long>>& ranges) {
     long long invalidSum = 0;
 
-    for (auto const &range : ranges) {
+    for (const auto& range : ranges) {
         for (long long i = range.first; i <= range.second; i++) {
             string s = to_string(i);
 
