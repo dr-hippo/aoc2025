@@ -9,19 +9,22 @@
 
 using namespace std;
 
-long long task1(const vector<int>& operands, const vector<string>& operators) {
+long long reduceByOperator(const vector<int>& operands, const char& _operator) {
+    switch (_operator) {
+        case '+':
+            return reduce(operands.begin(), operands.end(), 0ll, plus<long long>());
+        case '*':
+            return reduce(operands.begin(), operands.end(), 1ll, multiplies<long long>());
+        default:
+            exit(1);
+    }
+}
+
+long long task1(const vector<vector<int>>& problems, const vector<char>& operators) {
     long long solutionsSum = 0;
 
-    for (size_t i = 0; i < operators.size(); i++) {
-        long long problemSum = operators[i] == "+" ? 0 : 1;
-        for (size_t j = i; j < operands.size(); j += operators.size()) {
-            if (operators[i] == "+") {
-                problemSum += operands[j];
-            } else {
-                problemSum *= operands[j];
-            }
-        }
-        solutionsSum += problemSum;
+    for (size_t i = 0; i < problems.size(); i++) {
+        solutionsSum += reduceByOperator(problems.at(i), operators.at(i));
     }
 
     return solutionsSum;
@@ -44,13 +47,7 @@ long long task2(const vector<string>& lines) {\
                 currentOperands.push_back(stoi(currentToken));
                 currentToken.clear();
 
-                if (currentChar == '*') {
-                    solutionsSum += reduce(currentOperands.begin(), currentOperands.end(), 1ll, multiplies<long long>());
-                } else if (currentChar == '+') {
-                    solutionsSum += reduce(currentOperands.begin(), currentOperands.end(), 0ll, plus<long long>());
-                } else {
-                    cout << "!" << currentChar << endl;
-                }
+                solutionsSum += reduceByOperator(currentOperands, currentChar);
 
                 currentOperands.clear();
                 col--;  // Skip empty column to the left of the operator
@@ -69,17 +66,25 @@ int main() {
     string line;
     vector<string> lines;
 
-    vector<int> operands;
-    vector<string> operators;
+    vector<vector<int>> operands;
+    vector<char> operators;
 
     inputFile.open("input06.txt");
 
     while (getline(inputFile, line)) {
         lineStream << line;
         string chunk;
+        size_t chunkIndex = 0;
         while (lineStream >> chunk) {
-            if (isdigit(chunk[0])) operands.push_back(stoi(chunk));
-            else operators.push_back(chunk);
+            if (isdigit(chunk[0])) {
+                // If the inner vector for the problem operands doesn't exist, create it
+                if (chunkIndex >= operands.size()) {
+                    operands.push_back(vector<int>());
+                }
+                operands.at(chunkIndex).push_back(stoi(chunk));
+                chunkIndex++;
+            }
+            else operators.push_back(chunk.at(0));
         }
 
         lineStream.clear();
